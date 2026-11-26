@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom"
 import { NotFound } from "@/components/common/NotFound"
+import { RouteError } from "@/components/common/RouteError"
 import { SiteLayout } from "@/components/site/SiteLayout"
 import { Toaster } from "@/components/ui/sonner"
 import { AboutPage } from "@/features/site/AboutPage"
@@ -10,6 +11,7 @@ import { TechPage } from "@/features/site/TechPage"
 const router = createBrowserRouter([
   {
     element: <SiteLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <AboutPage /> },
       { path: "blog", element: <EntriesPage kind="blog" /> },
@@ -32,6 +34,7 @@ const router = createBrowserRouter([
   {
     // The admin bundle (editor, auth) is only downloaded when visiting /admin.
     path: "admin",
+    errorElement: <RouteError />,
     lazy: async () => {
       const [{ AdminGate }, { AdminLayout }] = await Promise.all([
         import("@/features/admin/AdminGate"),

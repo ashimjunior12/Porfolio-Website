@@ -6,7 +6,10 @@ const YEAR = new Date().getFullYear()
 
 export function SiteLayout() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo({ top: 0, behavior: "auto" }), [pathname])
+  // Block body: scrollTo returns a Promise in newer Chrome, and an effect must not return anything but a cleanup.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" })
+  }, [pathname])
 
   return (
     <>
