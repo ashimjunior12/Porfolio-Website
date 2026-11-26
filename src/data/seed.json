@@ -1,4 +1,4 @@
-window.PORTFOLIO_CONTENT = {
+{
   "blog": [
     {
       "id": "b1",
@@ -65,4 +65,4 @@ window.PORTFOLIO_CONTENT = {
       "link": ""
     }
   ]
-};
+}
