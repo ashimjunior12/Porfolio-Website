@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from "react"
+import { useDeferredValue, useId, useMemo, useRef, useState, type UIEvent, type ClipboardEvent, type FormEvent } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ExternalLink, ImagePlus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { createEntry, deleteEntry, updateEntry, useAppStore } from "@/data/store"
 import { todayKey } from "@/lib/dates"
 import { submitOnShortcut } from "@/lib/formShortcuts"
+import { cn } from "@/lib/utils"
 import { insertAtCursor, pasteAsMarkdown } from "@/lib/paste"
 import { KIND_LABEL, type EntryInput, type EntryKind } from "@/types"
 
@@ -26,6 +27,8 @@ const KIND_OPTIONS = [
 
 // Images are stored inline (data URIs) in the entry body, so keep them reasonably small.
 const IMAGE_WARN_BYTES = 1.5 * 1024 * 1024
+
+type EditorMode = "write" | "split" | "preview"
 
 interface EntryFormProps {
   initialValues: EntryInput
@@ -38,8 +41,11 @@ function EntryForm({ initialValues, submitLabel, onSubmit, onCancel }: EntryForm
   const uid = useId()
   const [values, setValues] = useState(initialValues)
   const [titleError, setTitleError] = useState<string>()
-  const [mode, setMode] = useState<"write" | "preview">("write")
+  const [mode, setMode] = useState<EditorMode>("split")
   const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null)
+  // Rendering markdown (with syntax highlighting) on every keystroke can lag on long posts.
+  const previewBody = useDeferredValue(values.body)
   const fileRef = useRef<HTMLInputElement>(null)
   const allEntries = useAppStore((s) => s.entries)
   const tagSuggestions = useMemo(() => [...new Set(allEntries.flatMap((e) => e.tags))].sort(), [allEntries])
@@ -55,7 +61,7 @@ function EntryForm({ initialValues, submitLabel, onSubmit, onCancel }: EntryForm
     const reader = new FileReader()
     reader.onload = () => {
       const name = (file.name || "screenshot").replace(/\.[^.]+$/, "").replace(/[[\]()]/g, "")
-      setMode("write")
+      if (mode === "preview") setMode("write")
       // Wait for the textarea to be back in the DOM if we were previewing.
       requestAnimationFrame(() => {
         if (bodyRef.current) insertAtCursor(bodyRef.current, `\n\n![${name}](${reader.result})\n\n`)
@@ -73,6 +79,16 @@ function EntryForm({ initialValues, submitLabel, onSubmit, onCancel }: EntryForm
       return
     }
     pasteAsMarkdown(e)
+  }
+
+  // Keep the live preview roughly aligned with the editor while scrolling.
+  const syncPreviewScroll = (e: UIEvent<HTMLTextAreaElement>) => {
+    const editor = e.currentTarget
+    const preview = previewRef.current
+    if (!preview) return
+    const max = editor.scrollHeight - editor.clientHeight
+    const ratio = max > 0 ? editor.scrollTop / max : 0
+    preview.scrollTop = ratio * (preview.scrollHeight - preview.clientHeight)
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -140,9 +156,10 @@ function EntryForm({ initialValues, submitLabel, onSubmit, onCancel }: EntryForm
               <ImagePlus />
               Image
             </Button>
-            <Tabs value={mode} onValueChange={(v) => setMode(v as "write" | "preview")}>
+            <Tabs value={mode} onValueChange={(v) => setMode(v as EditorMode)}>
               <TabsList className="h-7">
                 <TabsTrigger value="write" className="px-2.5 text-xs">Write</TabsTrigger>
+                <TabsTrigger value="split" className="hidden px-2.5 text-xs lg:inline-flex">Split</TabsTrigger>
                 <TabsTrigger value="preview" className="px-2.5 text-xs">Preview</TabsTrigger>
               </TabsList>
             </Tabs>
@@ -159,21 +176,36 @@ function EntryForm({ initialValues, submitLabel, onSubmit, onCancel }: EntryForm
             e.target.value = ""
           }}
         />
-        {mode === "write" ? (
-          <Textarea
-            ref={bodyRef}
-            aria-label="Content"
-            value={values.body}
-            onChange={(e) => set("body", e.target.value)}
-            onPaste={onBodyPaste}
-            placeholder={"Markdown supported: ## headings, **bold**, `code`, lists, ```code blocks```.\nPaste a screenshot to embed it."}
-            className="min-h-[28rem] font-mono text-[0.8125rem] leading-6"
-          />
-        ) : (
-          <div className="min-h-[28rem] rounded-md border bg-card px-4 py-3">
-            {values.body.trim() ? <Markdown>{values.body}</Markdown> : <p className="text-sm text-muted-foreground">Nothing to preview.</p>}
-          </div>
-        )}
+        <div className={cn("grid gap-3", mode === "split" && "lg:grid-cols-2")}>
+          {mode !== "preview" && (
+            <Textarea
+              ref={bodyRef}
+              aria-label="Content"
+              value={values.body}
+              onChange={(e) => set("body", e.target.value)}
+              onPaste={onBodyPaste}
+              onScroll={mode === "split" ? syncPreviewScroll : undefined}
+              placeholder={"Markdown supported: ## headings, **bold**, `code`, lists, ```code blocks```.\nPaste a screenshot to embed it."}
+              className={cn(
+                "min-h-[28rem] font-mono text-[0.8125rem] leading-6",
+                mode === "split" && "lg:h-[calc(100dvh-10rem)] lg:resize-none lg:field-sizing-fixed",
+              )}
+            />
+          )}
+          {mode !== "write" && (
+            <div
+              ref={previewRef}
+              aria-label="Preview"
+              className={cn(
+                "min-h-[28rem] rounded-md border bg-card px-4 py-3",
+                // Split on small screens falls back to the editor alone.
+                mode === "split" && "hidden lg:block lg:h-[calc(100dvh-10rem)] lg:overflow-y-auto",
+              )}
+            >
+              {previewBody.trim() ? <Markdown>{previewBody}</Markdown> : <p className="text-sm text-muted-foreground">Nothing to preview.</p>}
+            </div>
+          )}
+        </div>
       </div>
 
       <Field label="External link" htmlFor={`${uid}-link`} optional hint="e.g. the original source">

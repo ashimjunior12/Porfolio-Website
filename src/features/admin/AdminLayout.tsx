@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, NavLink, Outlet } from "react-router-dom"
+import { Link, NavLink, Outlet, useMatch } from "react-router-dom"
 import { ArrowUpRight, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeButton } from "@/components/site/ThemeButton"
@@ -10,6 +10,11 @@ import { cn } from "@/lib/utils"
 export function AdminLayout() {
   const [email, setEmail] = useState("")
   const loadError = useAppStore((s) => s.loadError)
+  // The entry editor shows a live preview beside the text, so it needs more room.
+  const newMatch = useMatch("/admin/new")
+  const editMatch = useMatch("/admin/:id/edit")
+  const isEditor = !!newMatch || !!editMatch
+  const width = isEditor ? "max-w-7xl" : "max-w-4xl"
 
   useEffect(() => {
     document.title = "Admin - Aadarsha Bhattarai"
@@ -22,7 +27,7 @@ export function AdminLayout() {
   return (
     <div className="devprep flex min-h-dvh flex-col bg-background">
       <header className="border-b">
-        <div className="mx-auto flex h-12 w-full max-w-4xl items-center gap-4 px-5">
+        <div className={cn("mx-auto flex h-12 w-full items-center gap-4 px-5", width)}>
           <Link to="/admin" className="font-mono text-[0.9375rem] font-medium tracking-tight">
             portfolio / admin
           </Link>
@@ -59,7 +64,7 @@ export function AdminLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-10">
+      <main className={cn("mx-auto w-full flex-1 px-5 py-10", width)}>
         {!supabase && (
           <div className="mb-6 rounded-md border bg-subtle px-4 py-3 text-[0.8125rem] text-muted-foreground">
             Supabase isn't configured, so changes are saved in this browser only. Set{" "}

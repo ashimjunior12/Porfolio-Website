@@ -122,6 +122,15 @@ h2.head{font-size:22.5px;font-weight:600;letter-spacing:-.02em;margin:0 0 4px}
 .item .readmore{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--p-fg);border-bottom:1.5px solid var(--p-fg);padding-bottom:1px}
 .item .kind{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--p-faint)}
 .empty{color:var(--p-muted);padding:40px 0;text-align:center;border:1px dashed var(--p-line);border-radius:var(--p-radius);margin-top:26px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--p-line)}
+.pager-step{font-size:13.5px;font-weight:600;color:var(--p-fg);padding:6px 10px;border-radius:8px}
+a.pager-step:hover{background:var(--p-hover)}
+.pager-step[aria-disabled]{color:var(--p-faint);cursor:default}
+.pager-pages{display:flex;align-items:center;gap:4px}
+.pager-num{min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;color:var(--p-muted);border-radius:8px}
+.pager-num:hover{color:var(--p-fg);background:var(--p-hover)}
+.pager-num[aria-current]{color:var(--p-fg);background:var(--p-surface-2);border:1px solid var(--p-line);font-weight:600}
+.pager-gap{color:var(--p-faint);padding:0 4px}
 .search-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .result-count{font-family:var(--p-mono);font-size:12.5px;color:var(--p-faint)}
 
