@@ -29,7 +29,7 @@ export function EntryItem({ entry, kindLabel }: { entry: Entry; kindLabel?: stri
       </h3>
       <p>{excerptOf(entry)}</p>
       <Link className="readmore" to={href}>
-        Read {kindLabel === "Note" ? "note" : "article"} &rarr;
+        Read {entry.kind === "note" ? "note" : "article"} &rarr;
       </Link>
     </article>
   )

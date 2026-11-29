@@ -10,7 +10,7 @@ const COPY: Record<EntryKind, { title: string; lead: string; empty: string }> = 
   note: { title: "Notes", lead: "Short, unpolished, thinking out loud.", empty: "No notes yet." },
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 4
 
 /** The public Blog and Notes lists. */
 export function EntriesPage({ kind }: { kind: EntryKind }) {
