@@ -46,3 +46,50 @@ export function unwrapHardWrappedLines(src: string): string {
   }
   return out.join("\n")
 }
+
+const DASH_RULE = /^\s*-{3,}(\s+-{3,})+\s*$/
+
+/** Column start positions taken from a dash rule such as "-----  ------  ----". */
+function columnStarts(rule: string): number[] {
+  return [...rule.matchAll(/-{3,}/g)].map((m) => m.index ?? 0)
+}
+
+function sliceColumns(line: string, starts: number[]): string[] {
+  return starts.map((start, i) => line.slice(start, starts[i + 1]).trim().replace(/\|/g, "\\|"))
+}
+
+/**
+ * Converts Pandoc-style "simple tables" (a header row, a row of dashes per column, then rows aligned
+ * under them) into GitHub tables, which the renderer understands. Code blocks are left alone.
+ */
+export function convertSimpleTables(src: string): string {
+  const lines = src.split("\n")
+  const out: string[] = []
+  let inFence = false
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+    const rule = lines[i + 1]
+    const isTableStart = !inFence && line.trim() !== "" && rule !== undefined && DASH_RULE.test(rule)
+    if (!isTableStart) {
+      out.push(line)
+      continue
+    }
+    const starts = columnStarts(rule)
+    const rows: string[][] = []
+    let j = i + 2
+    for (; j < lines.length && lines[j].trim() !== ""; j++) {
+      if (DASH_RULE.test(lines[j])) continue // optional closing rule
+      rows.push(sliceColumns(lines[j], starts))
+    }
+    const toRow = (cells: string[]) => `| ${cells.join(" | ")} |`
+    out.push(toRow(sliceColumns(line, starts)), toRow(starts.map(() => "---")), ...rows.map(toRow))
+    i = j - 1
+  }
+  return out.join("\n")
+}
+
+/** Everything applied to stored markdown before it is rendered. */
+export function prepareMarkdown(src: string): string {
+  return unwrapHardWrappedLines(convertSimpleTables(src))
+}
