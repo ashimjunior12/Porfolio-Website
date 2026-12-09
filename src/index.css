@@ -129,7 +129,7 @@
 @layer components {
   .prose-devprep {
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.75;
     color: color-mix(in oklab, var(--foreground) 90%, var(--background));
     overflow-wrap: break-word;
@@ -148,17 +148,17 @@
     text-wrap: balance;
     scroll-margin-top: 5rem;
   }
-  .prose-devprep h1 { font-size: 1.375rem; margin-top: 2em; }
-  .prose-devprep h2 { font-size: 1.125rem; margin-top: 2em; }
-  .prose-devprep h3 { font-size: 1.0625rem; margin-top: 1.75em; }
-  .prose-devprep h4 { font-size: 1rem; margin-top: 1.5em; }
+  .prose-devprep h1 { font-size: 1.25rem; margin-top: 2em; }
+  .prose-devprep h2 { font-size: 1.0625rem; margin-top: 2em; }
+  .prose-devprep h3 { font-size: 1rem; margin-top: 1.75em; }
+  .prose-devprep h4 { font-size: 0.9375rem; margin-top: 1.5em; }
   .prose-devprep > :is(h1, h2, h3, h4):first-child { margin-top: 0; }
   .prose-devprep :is(h1, h2, h3, h4) + * { margin-top: 0.5em; }
 
   /* A paragraph that is only bold text reads as a small subheading. */
   .prose-devprep p.lead-in {
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: var(--foreground);
     margin-top: 1.5em;
@@ -223,7 +223,7 @@
     border-collapse: collapse;
     text-align: left;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.6;
   }
   .prose-devprep :is(th, td) {

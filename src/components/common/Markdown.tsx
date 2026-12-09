@@ -4,6 +4,7 @@ import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
 import { cn } from "@/lib/utils"
 import { resolveLanguage } from "@/lib/codeLanguage"
+import { unwrapHardWrappedLines } from "@/lib/markdownText"
 import { CodeBlock } from "./CodeBlock"
 
 // remark-breaks keeps single line breaks, so plain pasted text reads as written.
@@ -43,7 +44,7 @@ export const Markdown = memo(function Markdown({ children, className }: { childr
   return (
     <div className={cn("prose-devprep", className)}>
       <ReactMarkdown remarkPlugins={PLUGINS} components={components} urlTransform={urlTransform}>
-        {children}
+        {unwrapHardWrappedLines(children)}
       </ReactMarkdown>
     </div>
   )

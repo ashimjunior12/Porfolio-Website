@@ -87,14 +87,14 @@ export function ArticlePage() {
         </Link>
 
         <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-brand uppercase">{KIND_LABEL[entry.kind]}</p>
-        <h1 className="text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-balance text-foreground sm:text-[2rem]">
+        <h1 className="text-[1.5rem] leading-[1.25] font-bold tracking-[-0.02em] text-balance text-foreground sm:text-[1.75rem]">
           <InlineTitle text={entry.title} />
         </h1>
         {dek && (
-          <p className="mt-3 text-[1.0625rem] leading-relaxed text-pretty text-muted-foreground">{dek}</p>
+          <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{dek}</p>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y py-3 text-sm text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-y py-3 text-[0.8125rem] text-muted-foreground">
           <time dateTime={entry.date} className="tabular-nums">
             {formatDay(entry.date)}
           </time>
