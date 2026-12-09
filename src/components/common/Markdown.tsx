@@ -1,4 +1,4 @@
-import { memo } from "react"
+import { Children, isValidElement, memo } from "react"
 import ReactMarkdown, { defaultUrlTransform, type Components, type UrlTransform } from "react-markdown"
 import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
@@ -16,6 +16,12 @@ const urlTransform: UrlTransform = (url, key, node) =>
     : defaultUrlTransform(url)
 
 const components: Components = {
+  // A paragraph that is nothing but bold text (e.g. "**Example:**") is styled as a small subheading.
+  p: ({ children }) => {
+    const only = Children.toArray(children).filter((c) => !(typeof c === "string" && !c.trim()))
+    const isLeadIn = only.length === 1 && isValidElement(only[0]) && only[0].type === "strong"
+    return <p className={isLeadIn ? "lead-in" : undefined}>{children}</p>
+  },
   // Fenced code blocks get syntax highlighting; inline code is styled via CSS.
   pre: ({ children }) => <>{children}</>,
   code: ({ className, children }) => {

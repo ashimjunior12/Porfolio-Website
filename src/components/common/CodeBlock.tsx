@@ -25,7 +25,7 @@ export function CodeBlock({ code, language = "tsx", label, showLineNumbers = tru
   }
 
   return (
-    <div className={cn("overflow-hidden rounded-md border bg-code", className)}>
+    <div className={cn("code-block overflow-hidden rounded-lg border bg-code", className)}>
       <div className="flex h-8 items-center justify-between border-b bg-subtle pr-1.5 pl-3">
         <span className="font-mono text-[0.6875rem] text-muted-foreground">{label ?? language}</span>
         <button

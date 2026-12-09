@@ -11,6 +11,13 @@ export function SiteLayout() {
     window.scrollTo({ top: 0, behavior: "auto" })
   }, [pathname])
 
+  // Post pages use a wider column (header and footer follow, so edges stay aligned).
+  const reading = pathname.startsWith("/read/")
+  useEffect(() => {
+    document.documentElement.classList.toggle("reading", reading)
+    return () => document.documentElement.classList.remove("reading")
+  }, [reading])
+
   return (
     <>
       <SiteHeader />

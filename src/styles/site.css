@@ -11,6 +11,7 @@
   --p-wrap:840px;
   color-scheme:light;
 }
+:root.reading{--p-wrap:1100px}
 :root[data-theme="dark"]{
   --p-bg:#0b0b0c; --p-fg:#f1f1f1; --p-muted:#9b9b9b; --p-faint:#6f6f6f; --p-line:#232326;
   --p-surface:#0f0f11; --p-surface-2:#161618; --p-hover:#1b1b1e; --p-accent:#f1f1f1;
