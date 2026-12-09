@@ -39,7 +39,7 @@ export function CodeBlock({ code, language = "tsx", label, showLineNumbers = tru
       </div>
       <Highlight theme={theme === "dark" ? themes.vsDark : themes.github} code={trimmed} language={language}>
         {({ tokens, getLineProps, getTokenProps }) => (
-          <pre className="max-h-[min(36rem,70vh)] overflow-auto py-3 font-mono text-[0.8125rem] leading-[1.6rem]">
+          <pre className="max-h-[min(36rem,70vh)] overflow-auto py-3 font-mono text-[0.8125rem] leading-5">
             <code>
               {tokens.map((line, i) => {
                 const lineProps = getLineProps({ line })
